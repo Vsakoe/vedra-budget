@@ -1,0 +1,54 @@
+name: Настроить и опубликовать виджет
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-vedra-fork
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Подготовить бюджет и сайт
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Подготовить отдельный бюджет форка
+        run: node scripts/init-fork.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Загрузить файлы виджета
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: docs
+
+  publish:
+    name: Опубликовать на GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: prepare
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Опубликовать сайт
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+      - name: Показать ссылки владельцу
+        env:
+          WIDGET_URL: ${{ steps.deployment.outputs.page_url }}
+          MODERATOR_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/update-budget.yml
+        run: |
+          printf '%s\n' '## Ссылки для этого форка' '' \
+            "- [Виджет для OBS]($WIDGET_URL)" \
+            "- [Форма модератора]($MODERATOR_URL)" >> "$GITHUB_STEP_SUMMARY"
