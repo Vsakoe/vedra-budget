@@ -1,7 +1,9 @@
 import { createBudgetPainter } from './paint-amount.js';
+import { repositoryFromPagesUrl } from './repository.js';
 
-const rawUrl = 'https://raw.githubusercontent.com/artemkisel841-png/vedra-budget/refs/heads/budget-data/budget.json';
-const apiUrl = new URL('https://api.github.com/repos/artemkisel841-png/vedra-budget/contents/budget.json?ref=budget-data');
+const repository = repositoryFromPagesUrl(import.meta.url);
+const rawUrl = `https://raw.githubusercontent.com/${repository}/refs/heads/budget-data/budget.json`;
+const apiUrl = new URL(`https://api.github.com/repos/${repository}/contents/budget.json?ref=budget-data`);
 const number = document.getElementById('number');
 const currency = document.getElementById('currency');
 const output = number.parentElement;
@@ -9,7 +11,7 @@ const photo = document.getElementById('sign-photo');
 const canvas = document.getElementById('amount-art');
 const painter = photo.decode().then(() => createBudgetPainter(photo, canvas));
 const format = new Intl.NumberFormat('ru-RU');
-const revisionKey = 'vedra-budget:last-confirmed-revision';
+const revisionKey = `vedra-budget:${repository?.toLowerCase()}:last-confirmed-revision`;
 let revision = -1;
 let initialized = false;
 
@@ -98,4 +100,4 @@ async function refreshApi() {
 }
 
 showBudget(null);
-refreshApi();
+if (repository) refreshApi();

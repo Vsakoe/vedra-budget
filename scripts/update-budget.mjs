@@ -49,6 +49,7 @@ for (let attempt = 0; ; attempt += 1) {
   if (!Number.isSafeInteger(amount)) throw new Error('Результат выходит за допустимый диапазон.');
 
   const next = {
+    ...current,
     amount,
     revision: current.revision + 1,
     appliedRuns: [...current.appliedRuns, runId],
